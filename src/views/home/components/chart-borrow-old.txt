@@ -1,0 +1,176 @@
+import React, { useState, useEffect } from "react";
+import Chart from "react-apexcharts";
+import { BookModel, BorrowBookModel } from "../../../models";
+import { Enum } from "../../../components/customComponent";
+
+const book_model = new BookModel();
+const borrow_book_model = new BorrowBookModel();
+const language = localStorage.getItem("language") || "th";
+
+const ChartBorrowCate = (props) => {
+  //   const { year } = props;
+  const [state, setState] = useState({ enumCatagory: [], borrow: [] });
+  const year = new Date().getFullYear();
+
+  const fetchData = async () => {
+    try {
+      const borrow = await borrow_book_model.getBorrowBookByYear({ year });
+      setState({ ...state, enumCatagory: Enum.category, borrow: borrow.data });
+    } catch (error) {
+      console.log("error", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [year]);
+
+  let labels;
+  if (language === "th") {
+    labels = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+  } else {
+    labels = ["JAN", "FEB", "MAR", "APR", "May", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  }
+
+  const generateEmptyData = () => Array(12).fill(0);
+
+  const generateSeriesData = () => {
+    if (!state.enumCatagory || !state.borrow) return [];
+
+    const categoryMap = state.enumCatagory.reduce((map, cat) => {
+      map[cat.id] = language == "th" ? cat.name : cat.en;
+      return map;
+    }, {});
+
+    const series = state.enumCatagory.map((cat) => ({
+      name: categoryMap[cat.id],
+      data: generateEmptyData(),
+    }));
+
+    state.borrow.forEach((entry) => {
+      const categoryIndex = state.enumCatagory.findIndex((cat) => cat.id === entry.category);
+      if (categoryIndex !== -1) {
+        const monthIndex = parseInt(entry.month, 10) - 1;
+        series[categoryIndex].data[monthIndex] = parseInt(entry.quantity, 10);
+      }
+    });
+
+    return series;
+  };
+
+  const seriesData = generateSeriesData();
+
+  const chartData = {
+    series: seriesData,
+    options: {
+      chart: {
+        type: "bar",
+        height: 350,
+        stacked: true,
+        toolbar: {
+          show: false,
+        },
+      },
+      title: {
+        text: language == "th" ? "หมวดหมู่การยืม" : "Borrowing Category",
+        style: {
+          fontSize: "20px",
+          fontWeight: "bold",
+          fontFamily: "Noto Sans Thai",
+          color: "#263238",
+        },
+      },
+      responsive: [
+        {
+          breakpoint: 480,
+          options: {
+            legend: {
+              position: "bottom",
+              offsetY: 0,
+            },
+          },
+        },
+      ],
+      legend: {
+        position: "bottom",
+        offsetY: 5,
+        fontFamily: "Noto Sans Thai",
+        itemMargin: {
+          horizontal: 7,
+          vertical: 0,
+        },
+      },
+      plotOptions: {
+        bar: {
+          horizontal: false,
+          borderRadius: 6,
+          borderRadiusApplication: "end", // 'around', 'end'
+          borderRadiusWhenStacked: "last", // 'all', 'last'
+          dataLabels: {
+            total: {
+              enabled: true,
+              style: {
+                fontSize: "10px",
+                fontFamily: "Noto Sans Thai",
+              },
+            },
+          },
+        },
+      },
+      xaxis: {
+        type: "category",
+        categories: labels,
+        labels: {
+          style: {
+            colors: "#000000",
+            fontFamily: "Noto Sans Thai",
+          },
+        },
+        axisTicks: {
+          show: false,
+        },
+      },
+      yaxis: {
+        tickAmount: 10,
+        min: 0,
+        labels: {
+          style: {
+            colors: "#000000",
+            fontSize: "10px",
+            fontFamily: "Noto Sans Thai",
+          },
+          formatter: function (value) {
+            return value.toFixed(0);
+          },
+        },
+        axisBorder: {
+          show: true,
+          offsetX: 0,
+          offsetY: 0,
+        },
+
+        title: {
+          text: language == "th" ? "เล่ม" : "book",
+          rotate: -90,
+          offsetX: 0,
+          offsetY: 0,
+          style: {
+            colors: "#000000",
+            fontSize: "12px",
+            fontFamily: "Noto Sans Thai",
+          },
+        },
+      },
+
+      colors: ["#A2DED0", "#FAD0C9", "#C8B6E8", "#F8D5A3", "#B6E3F5", "#E1B8F4", "#F7DEB1", "#B7EFC5", "#F1C6E7", "#D6F3EB"],
+    },
+  };
+
+  return (
+    <div className="max-lg:h-96 lg:h-full w-full ">
+        <Chart options={chartData.options} series={chartData.series} type="bar" width="100%" height="100%" />
+    </div>
+  );
+};
+
+export default ChartBorrowCate;

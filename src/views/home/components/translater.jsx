@@ -1,0 +1,26 @@
+export const layout = [{
+    en: {
+        titleBorrow: "Borrowlist",
+        titleNotReturn: "Items Not Returned",
+        titleLibrary: "Book",
+        textBorrow: "Number of items\nwith borrow records",
+        textNotReturn: "Number of items\nnot returned",
+        textLibrary: "Number of items\nwith book records",
+        lastLogin: "Latest Logins",
+        categoryType: "Borrow type",
+        bookList: "Book rate list ",
+        userType: "User Type",
+    },
+    th: {
+        titleBorrow: "รายการยืม",
+        titleNotReturn: "รายการยังไม่คืน",
+        titleLibrary: "รายการหนังสือทั้งหมด",
+        textBorrow: "จำนวนรายการที่มี\nรายการยืม",
+        textNotReturn: "จำนวนรายการที่มี\nรายการยังไม่คืน",
+        textLibrary: "จำนวนรายการที่มี\nรายการหนังสือ",
+        lastLogin: "ผู้เข้าระบบล่าสุด",
+        categoryType: "หมวดหมู่การยืม",
+        bookList: "อัตตรานำเข้าหนังสือ",
+        userType: "ผู้เข้าใช้บริการ",
+    },
+}];
